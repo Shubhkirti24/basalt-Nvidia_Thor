@@ -64,6 +64,17 @@ Three alternating rounds per engine. "v0.7.2-thor.1 (+fix)" is the 0.7.2 Thor po
 | first text of a cached turn | 121 ms | 125 ms |
 | first 8 words of a cached turn | 216 ms | **196 ms** |
 
+**End to end in a voice assistant** on the same Thor (speech-to-text, this engine, streaming TTS and a remote speaker
+client, all on the one GPU): 20 spoken questions per round, rounds alternated old / new / new / old, the
+`basalt-thor:0.12.0` image from `Dockerfile.thor` against the 0.7.2 port, same config and client build:
+
+| | v0.7.2-thor.1 | **this branch (0.12.0 image)** |
+|---|---:|---:|
+| first answer sentence reaches the speaker, median (p90) | 1.02 s (1.91) | **0.90 s (1.91)** |
+| speech-to-text transcript ready | 0.48 s | 0.49 s |
+| TTS wait for the answer's first audio | 0.27 s | 0.26 s |
+| questions with no reply | 0 of 38 | 0 of 38 |
+
 0.12.0 streams a decode window's tokens as one chunk (about half as many chunks per reply as 0.7.2), so count time to
 words, not to chunks, when you compare the two.
 
