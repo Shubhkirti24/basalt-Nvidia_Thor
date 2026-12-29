@@ -82,8 +82,7 @@ docker build -f Dockerfile.thor -t basalt-thor:0.12.0 .
 
 The build downloads the CUDA 13.0.2 base images (`nvidia/cuda:13.0.2-devel-ubuntu24.04` and `-runtime-`), Ubuntu packages,
 [uv](https://github.com/astral-sh/uv) (a pinned release, SHA-256 checked by `cmake/python_env.cmake`) and the server's Python
-packages at the versions `uv.lock` pins. It needs no GPU and takes about 15-20 minutes on Thor's 14 cores for the Qwen4-only
-build. `docker run --rm --entrypoint cat basalt-thor:0.12.0 /opt/basalt/ELF_ARCHS.txt` shows the machine code it carries
+packages at the versions `uv.lock` pins. It needs no GPU; the Qwen4-only image built in about 5.5 minutes on Thor's 14 cores (5.1 GB). `docker run --rm --entrypoint cat basalt-thor:0.12.0 /opt/basalt/ELF_ARCHS.txt` shows the machine code it carries
 (`sm_110` and `sm_110a`).
 
 Other models: `--build-arg BASALT_MODELS="qwen4exp;gemma4"` (ids in `cmake/models.cmake`: qwen4exp deepseek41 qwen35 hy4flash inkling2 ernie55 gemma4 glm5next mistral5 museglimmer), see [Limitations](#limitations).
@@ -116,7 +115,7 @@ bin/basalt serve --config deploy/thor/basalt_config.json
    docker logs -f basalt        # "loaded ... GiB", then "weights loaded"
    ```
 
-   The first start reads ~30 GiB and takes about a minute from NVMe. Readiness: a completion answering (`/health` can answer
+   The first start reads ~30 GiB and takes about a minute from NVMe (~14 s when the pack is in the page cache). Readiness: a completion answering (`/health` can answer
    before the weights are loaded with `"loaded": false`; set `"health-loading": 503` under `server` for a proxy or a
    health check that treats any 200 as ready).
 4. **Set an API key on any shared network.** Since 0.11.0 the web console can edit the config, and without a key anyone who
