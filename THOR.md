@@ -28,7 +28,8 @@ time. Other models are built by upstream's code but have not been run on Thor he
    instead. These instructions appear only in prompt-read (prefill) kernels and the FP8 tile header; **no Qwen4 decode
    kernel uses them**, so decode runs upstream's kernels unchanged.
 
-Without these patches a Qwen4-only build stops at 6 of its 399 build steps, every one with that `ptxas` error.
+Without these patches a Qwen4-only build of the `basalt` target stops at 6 of its 399 build steps, and a full build
+at one more (`stq_prompt_mxfp8.cu`), every one with that `ptxas` error.
 
 The first Thor port, [DobricLilujun/basalt `v0.7.2-thor.1`](https://github.com/DobricLilujun/basalt), stayed on Basalt
 0.7.2. This branch carries its approach forward to 0.12.0, so Thor gets the five releases since then (decode kernels,
@@ -36,12 +37,12 @@ drafting, integrated-GPU and unified-memory work, and many race and synchronizat
 
 ## What changed
 
-Three commits on top of upstream, 10 files, +192 / -3 lines:
+Four commits on top of upstream, 11 files, +217 / -3 lines:
 
 | Commit | Files | Change |
 |---|---|---|
 | Allow sm_110; FP8 MMA on sm_110 | `cmake/target_arch.cmake`, `include/basalt/kernels/fp8_tma/common.cuh`, `src/prefill/fp8_gemm.cu`, `src/models/qwen4exp/prefill/layout.cpp` | The build accepts 110. Where an FP8 product uses unit UE8M0 scales, sm_110 runs the plain `mma.sync.m16n8k32...e4m3` (the identical dot product). `thor_prefer_mmq_moe()`: on compute capability 11.x the NVFP4 experts' prompt path prefers MMQ (`BASALT_THOR_MOE_MODE=mmq\|fp16\|fp4` overrides). |
-| sm_110 bodies for the block-scaled MMA wrappers | `src/prefill/moe_fp4_common.cuh`, `src/prefill/fp4_dense.cu`, `src/prefill/mx8_dense.cu`, `src/prefill/moe_mxfp8.cu` | Under `__CUDA_ARCH__ < 1200` each wrapper computes the same product with instructions sm_110 has. NVFP4 (`mma_fp4`): each K=16 slice converted with `cvt.rn.f16x2.e2m1x2` and multiplied with `mma.sync.m16n8k16.f16`, the UE4M3 scales applied in FP32. MXFP8 (`mma_mx`, `mma_mxfp8`): `mma.sync.m16n8k32.e4m3`, the UE8M0 scale bytes applied in FP32. The sm_120/121 path is untouched. |
+| sm_110 bodies for the block-scaled MMA wrappers | `src/prefill/moe_fp4_common.cuh`, `src/prefill/fp4_dense.cu`, `src/prefill/mx8_dense.cu`, `src/prefill/moe_mxfp8.cu`, `src/kernels/cuda/stq_prompt_mxfp8.cu` (a fourth commit; the `basalt` target alone does not build it) | Under `__CUDA_ARCH__ < 1200` each wrapper computes the same product with instructions sm_110 has. NVFP4 (`mma_fp4`): each K=16 slice converted with `cvt.rn.f16x2.e2m1x2` and multiplied with `mma.sync.m16n8k16.f16`, the UE4M3 scales applied in FP32. MXFP8 (`mma_mx`, `mma_mxfp8`): `mma.sync.m16n8k32.e4m3`, the UE8M0 scale bytes applied in FP32. The sm_120/121 path is untouched. |
 | NVFP4 MoE prompt experts take MMQ on sm_110 | `src/models/qwen4exp/prefill/experts.hpp`, `src/models/qwen4exp/prefill/layout.hpp` | Upstream sends a Qwen4 prompt chunk of 1,024 tokens or more to the 4-bit-activation FP4 expert kernels. On Thor those run on the substitute above and are slow, so the chunk takes the INT8 MMQ kernels instead, as the 0.7.2 Thor port did. A cold 1,143-token read: 5.1 s without this commit, 0.72 s with it. |
 
 Plus `Dockerfile.thor`, `deploy/thor/` and this file.
