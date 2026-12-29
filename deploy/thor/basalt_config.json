@@ -1,0 +1,24 @@
+{
+  "version": 2,
+  "models": [
+    {
+      "model": "/models/Qwen4-35B-A3B-NVFP4.basalt",
+      "alias": "qwen4",
+      "gpu": "0",
+      "max-context": 32768,
+      "max-running": 1,
+      "kv": "fp16",
+      "reasoning-effort": "none",
+      "vision": "0"
+    }
+  ],
+  "engine": {
+    "vram-reserve-mib": 2048,
+    "prompt-cache-root": 512,
+    "tail-role-token": 846,
+    "mmap-experts": true
+  },
+  "server": {
+    "port": 8080
+  }
+}
