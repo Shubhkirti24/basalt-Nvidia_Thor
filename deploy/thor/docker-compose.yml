@@ -1,0 +1,24 @@
+# Basalt on a Jetson AGX Thor: `docker compose -f deploy/thor/docker-compose.yml up -d` from the repository root,
+# after `docker build -f Dockerfile.thor -t basalt-thor:0.12.0 .` (see THOR.md#deploy).
+#   ./models       the .basalt packs (Qwen4-35B-A3B-NVFP4.basalt), read-only
+#   ./deploy/thor  basalt_config.json; the container writes its engine log under ./deploy/thor/.cache (uid 1000)
+services:
+  basalt:
+    image: basalt-thor:0.12.0
+    container_name: basalt
+    runtime: nvidia
+    ipc: host              # the engine page-locks host memory and shares it with the GPU (one unified pool on Thor)
+    network_mode: host     # server.port in basalt_config.json (8080)
+    restart: unless-stopped
+    volumes:
+      - ./deploy/thor:/data
+      - ./models:/models:ro
+    # Anyone who can reach the port can use the API and, from 0.11.0, edit the config in the web console unless a key
+    # is set. Uncomment and set one for any machine on a shared network:
+    # command: ["--api-key-file", "/data/api_key"]
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      start_period: 180s
+      retries: 3
