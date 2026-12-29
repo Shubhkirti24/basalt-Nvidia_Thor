@@ -112,6 +112,9 @@ bool fp4_pack();
 size_t fp4_x_bytes(size_t tokens, int64_t ne);
 size_t fp4_h_bytes(size_t rows);
 bool fp4_every_layer();
+/// Jetson Thor (compute capability 11.x; BASALT_THOR_MOE_MODE=mmq|fp16|fp4 overrides): NVFP4 experts take MMQ in
+/// prompts, as sm_110 has no block-scaled FP4 MMA (the Thor fork, v0.7.2-thor.1).
+bool thor_prefer_mmq_moe();
 size_t group_rows_cap(size_t T);
 Fp4Ptrs fp4_ptrs(void* xq, void* hq, int64_t T, int64_t n_expert);
 Fp4FusedPtrs fp4_fused_ptrs(void* xq, void* hq, void* gu, int64_t T, int64_t n_expert);
