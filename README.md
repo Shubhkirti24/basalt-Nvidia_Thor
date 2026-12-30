@@ -1,6 +1,6 @@
-> **NVIDIA Jetson AGX Thor branch.** This is upstream Basalt 0.12.0 with four small patches that build and run it on the Jetson
-> AGX Thor (compute capability 11.0, sm_110), which upstream does not support. Tested with Qwen4-35B-A3B NVFP4: decode
-> 89.6 tok/s on one Thor, +17% over the earlier 0.7.2 Thor port. Build, deployment, measurements and limitations:
+> **NVIDIA Jetson AGX Thor branch.** This is upstream Basalt `main` of 2026-12-29 (after 0.12.0) with four small patches that
+> build and run it on the Jetson AGX Thor (compute capability 11.0, sm_110), which upstream does not support. Tested with
+> Qwen4-35B-A3B NVFP4: decode 92.3 tok/s on one Thor, ~+20% over the earlier 0.7.2 Thor port (`nvidia-thor` stays on 0.12.0). Build, deployment, measurements and limitations:
 > **[THOR.md](THOR.md)**. Everything below this note is upstream's README.
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/basalt-lockup-dark.png"><img src="assets/basalt-lockup-light.png" alt="Basalt" width="480"></picture></p>

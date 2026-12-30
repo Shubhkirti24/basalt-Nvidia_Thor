@@ -1,7 +1,7 @@
 # Basalt on NVIDIA Jetson AGX Thor (sm_110)
 
-This branch (`nvidia-thor`) is upstream [Basalt](https://github.com/jesdga95/basalt) 0.12.0 (`main` of 2026-12-29) with three
-small patches that let it build and run on the **NVIDIA Jetson AGX Thor**: compute capability **11.0** (`sm_110`), JetPack 7 /
+This branch (`nvidia-thor-main`) is upstream [Basalt](https://github.com/jesdga95/basalt) `main` of 2026-12-29 (`9c3af8ee4`, after
+the 0.12.0 release) with the same small patches as `nvidia-thor` (which stays on 0.12.0), that let it build and run on the **NVIDIA Jetson AGX Thor**: compute capability **11.0** (`sm_110`), JetPack 7 /
 L4T R39, a CUDA 13 driver, 20 SMs and one ~123 GiB memory pool shared by the CPU and the GPU.
 
 Tested model: **Qwen4-35B-A3B NVFP4** (`Qwen4-35B-A3B-NVFP4.basalt`) with its DFlash 2 drafter, on one Thor, one request at a
@@ -64,6 +64,12 @@ Three alternating rounds per engine. "v0.7.2-thor.1 (+fix)" is the 0.7.2 Thor po
 | first text of a cached turn | 121 ms | 125 ms |
 | first 8 words of a cached turn | 216 ms | **196 ms** |
 
+**This branch against `nvidia-thor` (0.12.0)**, same Thor, protocol and voice turns (3 alternating rounds): upstream's
+post-0.12.0 decode kernel work brings each decode window from 22.94 to **22.37 ms** (verify 18.36 to 17.61 ms, lower in
+every round) and decode from 90.9 to **92.3 tok/s**; tokens per window and prompt reads are unchanged. Its new drafting
+(a second DFlash choice verified in a spare row) only runs in windows 5-8 rows wide, so it shows little on short
+temperature-0.7 replies (~2.5-3-row windows); expect more from greedy or structured output.
+
 **End to end in a voice assistant** on the same Thor (speech-to-text, this engine, streaming TTS and a remote speaker
 client, all on the one GPU): 20 spoken questions per round, rounds alternated old / new / new / old, the
 `basalt-thor:0.12.0` image from `Dockerfile.thor` against the 0.7.2 port, same config and client build:
@@ -86,7 +92,7 @@ Spark and its prompt reads at 0.58x: the gap is the FP4 instruction above, not m
 On the Thor itself (aarch64), with Docker and the NVIDIA container runtime that JetPack installs:
 
 ```sh
-git clone -b nvidia-thor https://github.com/Shubhkirti24/basalt-Nvidia_Thor.git basalt
+git clone -b nvidia-thor-main https://github.com/Shubhkirti24/basalt-Nvidia_Thor.git basalt
 cd basalt
 docker build -f Dockerfile.thor -t basalt-thor:0.12.0 .
 ```
